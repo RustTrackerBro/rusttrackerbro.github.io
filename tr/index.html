@@ -188,7 +188,7 @@ body{background:#121417}
 .cmds{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.cmds code{font:600 12px var(--mono);background:#0d1013;border:1px solid var(--line-2);color:var(--hot);padding:4px 8px;border-radius:4px}
 
 .ph2{width:300px;height:610px;border-radius:46px;background:#000;border:10px solid #1d2126;box-shadow:0 0 0 2px #39414a,0 40px 80px rgba(0,0,0,.7);overflow:hidden;position:relative}
-.ph2::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:88px;height:24px;border-radius:14px;background:#000;z-index:5}
+.ph2::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:88px;height:24px;border-radius:14px;background:#000;z-index:20} /* «чёлка» — поверх всех экранов (30.11: шапка Discord её закрывала) */
 .scr{position:absolute;inset:0}.scr>div{position:absolute;inset:0;animation:fade 10s infinite}.scr>.dc{animation-delay:-5s}
 @keyframes fade{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
 /* Telegram */
@@ -301,6 +301,7 @@ footer .wrap{display:block}.support{margin-bottom:8px}
 .mock2.js .sw span{animation:none;background:transparent;color:var(--muted);transition:background .3s,color .3s}
 .mock2.js .sw span.cur.t1{background:#2aabee;color:#fff}.mock2.js .sw span.cur.t2{background:#5865f2;color:#fff}
 .sw span{cursor:pointer}
+.mock2:not(.js) .sw span{animation:none;background:transparent;color:var(--muted)}.mock2:not(.js) .sw .t2{background:#5865f2;color:#fff} /* без JS и при «меньше движения» — неподвижный экран с пушами Discord */
 /* Телефон (17.11.2026): экран блокировки iPhone → чат Telegram → экран блокировки → чат Discord, по кругу. Часы и дата —
    устройства посетителя, обои — по дню (assets/home/wall/, выбирает скрипт). Без JS — экран блокировки со всеми пушами. */
 .scr>div{animation:none;opacity:0}.scr>.lk{opacity:1}
@@ -408,6 +409,35 @@ footer .wrap{text-align:center}footer .legal-links{justify-content:center}
 .gp-h .gi.hi{margin-right:8px}.feat-more .gi.hi{margin-right:5px}
 /* телефон: заголовок раздела всегда над панелью */
 @media(max-width:900px){.zrow>.zt{order:-1}}
+/* Телефон v2 (30.11.2026): касание пуша → чат раскрывается из уведомления, свайп вверх — назад; «палец»; пуши под
+   часами — новое сверху, прежние сдвигаются вниз; экраны бота (карточка, аналитика, окно сна, тепловая карта). */
+.lk .lk-stack{top:150px;bottom:auto}
+.mock2:not(.js) .push[data-sc="tg"]{display:none}
+.mock2.js .scr>div.cur{z-index:1}
+.mock2.js .scr>div.opening,.mock2.js .scr>div.closing{z-index:3;opacity:1}
+.mock2.js .scr>div.opening{animation:rtb-open .55s cubic-bezier(.2,.8,.2,1) both}
+.mock2.js .scr>div.closing{animation:rtb-close .6s cubic-bezier(.5,0,.8,.4) both}
+@keyframes rtb-open{from{opacity:.2;transform:scale(.16);border-radius:40px}to{opacity:1;transform:none;border-radius:0}}
+@keyframes rtb-close{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-38%) scale(.55);border-radius:40px}}
+.mock2.js .ntf.in.pre{animation:none}
+.push{transition:transform .18s,background .18s}.push.tap{transform:scale(.965);background:rgba(78,78,86,.8)}
+.push.newp{animation:rtb-push .45s cubic-bezier(.2,.9,.3,1.15)}.push.move{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rtb-push{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+.scr>.finger{display:none}
+.mock2.js .scr>div.finger{display:block;inset:auto;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  background:rgba(255,255,255,.5);box-shadow:0 0 0 7px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.35);z-index:15;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;animation:none}
+.mock2.js .scr>div.finger.on{opacity:1}
+.mock2.js .scr>div.finger.slide{transition:opacity .2s,transform .5s cubic-bezier(.4,0,.2,1)}
+.dc-m.live{display:none}.mock2.js .dc-m.live.in{display:flex;animation:ntf-in .42s cubic-bezier(.2,.9,.3,1.2)}
+.live-b.swap{animation:rtb-swap .3s ease}@keyframes rtb-swap{from{opacity:.25}to{opacity:1}}
+.scr .dc .dc-r{flex-wrap:wrap}
+.dc-r span{transition:transform .15s,background .15s}.dc-r span.tap{background:#4e5058!important;transform:scale(.95)}
+.slp{margin-top:7px}.slp b{font-size:11px}
+.slp-b{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:5px;padding:3px;background:#1c1c21;border-radius:4px}
+.slp-b i{flex:1;background:#e8712a;border-radius:2px 2px 0 0;min-height:2px}.slp-b i.lo{background:#3b6fd6}
+.slp-h{display:flex;justify-content:space-between;color:#949ba4;font-size:9px;margin-top:2px}
+.heat{display:block;width:100%;border-radius:4px;margin-bottom:6px}
 </style>
 <!--ld-->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Rust Tracker Bro", "url": "https://rusttrackerbro.com/tr/", "applicationCategory": "GameApplication", "operatingSystem": "Discord, Telegram", "inLanguage": "tr", "description": "Rust oyuncuları sunucuya girip çıktığında bildirim, klan çevrimiçi durumu, oyun ve uyku saatleri, Rust+ olayları — Discord ve Telegram'da.", "image": "https://rusttrackerbro.com/assets/avatar.png", "offers": [{"@type": "Offer", "name": "Free", "price": "0.00", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Bro+", "price": "4.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Bro Max", "price": "9.99", "priceCurrency": "USD"}]}</script>
@@ -423,7 +453,7 @@ footer .wrap{text-align:center}footer .legal-links{justify-content:center}
 <section class="hero"><div class="wrap">
 <div><span class="label">Discord · Telegram · Rust+</span><h1><small>Rust Tracker <span class="stk">BRO</span></small>Rust&#x27;ta yol arkadaşın</h1>
 <p class="lead">Komşuların oyuna girdiğini ilk sen öğren. Üssünü Rust+ ile yönet, alarmları al ve takımınla konuş — Discord ve Telegram&#x27;da.</p><div class="btns"><a class="btn btn-dc js-dc" href="/discord/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6.1-2.9c.5-5.2-.8-9.7-3.6-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span data-t="btn_discord">Discord&#x27;a ekle</span></a><a class="btn btn-tg js-tg" href="/telegram/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.4 1.1 11.9c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4Z"/></svg><span data-t="btn_tg">Telegram&#x27;da aç</span></a></div></div>
-<div class="mock2"><div class="ph2"><div class="scr"><div class="lk" data-walls="jungle,rig,dome,lab"><div class="ios-sb"><b></b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="lk-date"></div><div class="lk-clock clk">18:43</div><div class="lk-stack"><div class="push ntf"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>şimdi</small></div><div class="push-t">🚨 Smart Alarm tetiklendi · “Baskın” · 🖥 Northwind EU | Main</div></div></div><div class="push ntf"><img src="/assets/home/app_dc.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>1 dk önce</small></div><div class="push-t">🟢 Shadow oyuna girdi · 🖥 Northwind EU | Main · 412</div></div></div><div class="push ntf"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>14 dk önce</small></div><div class="push-t">🏠 Üs bakımı: Ev Alet Dolabının yaklaşık 1 sa&#x27;i kaldı. Kaynak ekle · 🖥 Northwind EU | Main</div></div></div><div class="push ntf"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>25 dk önce</small></div><div class="push-t">⏰ Düşman üssü B14 karesinde (taş) yaklaşık 10 dk içinde yıkılır. · 🖥 Northwind EU | Main</div></div></div></div><div class="lk-btns"><span><svg width="8" height="20" viewBox="0 0 8 20" aria-hidden="true"><rect x="0" y="0" width="8" height="1.3" rx=".5"/><path d="M0 2.1h8v.6c0 1-.6 1.9-1.4 2.6v13.5c0 .7-.5 1.2-1.2 1.2H2.6c-.7 0-1.2-.5-1.2-1.2V5.3C.6 4.6 0 3.7 0 2.7Z"/><rect x="3.2" y="8.6" width="1.6" height="3.4" rx=".8" fill="#6e6e72"/></svg></span><span><svg width="17" height="12.75" viewBox="0 0 20 15" aria-hidden="true"><path d="M6.6 0h4.6c.5 0 .9.3 1.1.7l.6 1.3h3.9c1.7 0 3.2 1.4 3.2 3.2v6.6c0 1.7-1.4 3.2-3.2 3.2H3.2C1.4 15 0 13.6 0 11.8V5.2C0 3.4 1.4 2 3.2 2h1.6l.7-1.3c.2-.4.6-.7 1.1-.7Z"/><circle cx="9.6" cy="8.4" r="4.2" fill="#3a3a3e"/><circle cx="9.6" cy="8.4" r="2.8"/><circle cx="16.2" cy="5.2" r=".9" fill="#3a3a3e"/></svg></span></div><div class="ios-hb"></div></div><div class="tg"><div class="ios-sb"><b class="clk">18:43</b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="tg-top"><span class="tg-back">‹ <i>12</i></span><div class="tg-ttl"><b>RustTrackerBro</b><small>bot</small></div><img src="/assets/home/av.webp" alt=""></div><div class="tg-feed"><div class="tg-m ntf"><div class="tg-b">🟢 <b>Shadow</b> oyuna girdi<br>🖥 <i>sunucu henüz belirlenmedi</i><br>🕒 18:42<span class="tg-t">18:42</span></div><div class="tg-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">📍 <b>Shadow</b> — sunucu belirlendi<br>🖥 <b>Northwind EU | Main</b> · 412<span class="tg-t">18:43</span></div><div class="tg-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div><div class="tg-r"><span>📋 client.connect kopyala</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🚨 <b>Smart Alarm tetiklendi</b><br>“Baskın” · 🖥 Northwind EU | Main<span class="tg-t">19:05</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🏠 Üs bakımı: <b>Ev</b> Alet Dolabının yaklaşık 1 sa'i kaldı. Kaynak ekle · 🖥 Northwind EU | Main<span class="tg-t">19:20</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">⏰ <b>Düşman üssü B14 karesinde (taş)</b> yaklaşık 10 dk içinde yıkılır.<br>🖥 <i>Northwind EU | Main</i><span class="tg-t">19:29</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🔄 Sunucu yanıt vermiyor — muhtemelen yeniden başlatma<br>🖥 <i>Iron Valley | US Monthly</i><span class="tg-t">20:25</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">✅ Sunucu yeniden çevrimiçi<br>🖥 <i>Iron Valley | US Monthly</i><span class="tg-t">20:28</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🔴 <b>Kira</b> oyundan çıktı<br>🖥 <b>Northwind EU | Main</b> · 398<br>🕒 21:14 · 2 sa 6 dk oynadı<span class="tg-t">21:14</span></div><div class="tg-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">✅ Sunucu sırası boşaldı<br>🖥 <i>Northwind EU | Main</i><span class="tg-t">21:32</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="typing"><i></i><i></i><i></i></div></div><div class="tg-in"><span class="tg-menu">≡ Menü</span><span class="tg-field">Mesaj</span></div><div class="ios-hb"></div></div><div class="dc"><div class="ios-sb"><b class="clk">18:43</b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="dc-top"><span class="dcb">←<i>86</i></span><span class="dav"><img src="/assets/home/av.webp" alt=""></span><b>RustTrackerBro ›</b><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></div><div class="dc-feed"><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 18:42</small></div><div class="dc-e">🟢 <b>Shadow</b> oyuna girdi<br>🖥 <i>sunucu henüz belirlenmedi</i><br>🕒 18:42</div><div class="dc-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div><div class="dc-e">📍 <b>Shadow</b> — sunucu belirlendi<br>🖥 <b>Northwind EU | Main</b> · 412</div><div class="dc-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 19:05</small></div><div class="dc-e">🚨 <b>Smart Alarm tetiklendi</b><br>“Baskın” · 🖥 Northwind EU | Main</div><div class="dc-r"><span>🏠 Menü</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 19:20</small></div><div class="dc-e">🏠 Üs bakımı: <b>Ev</b> Alet Dolabının yaklaşık 1 sa'i kaldı. Kaynak ekle · 🖥 Northwind EU | Main</div><div class="dc-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 19:29</small></div><div class="dc-e">⏰ <b>Düşman üssü B14 karesinde (taş)</b> yaklaşık 10 dk içinde yıkılır.<br>🖥 <i>Northwind EU | Main</i></div><div class="dc-r"><span>🏠 Menü</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 21:14</small></div><div class="dc-e">🔴 <b>Kira</b> oyundan çıktı<br>🖥 <b>Northwind EU | Main</b> · 398<br>🕒 21:14 · 2 sa 6 dk oynadı</div><div class="dc-r"><span>📊 İstatistik</span><span>👤 Kart</span><span>🔕 8 sa</span></div></div></div><div class="typing dct"><i></i><i></i><i></i></div></div><div class="dc-in">＋ <span>@RustTrackerBro'ya mesaj</span></div><div class="ios-hb"></div></div></div></div><div class="sw"><span class="t1">Telegram</span><span class="t2">Discord</span></div></div>
+<div class="mock2"><div class="ph2"><div class="scr"><div class="finger" aria-hidden="true"></div><div class="lk" data-walls="jungle,rig,dome,lab" data-now="şimdi" data-min="{n} dk önce" data-hour="{n} sa önce"><div class="ios-sb"><b></b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="lk-date"></div><div class="lk-clock clk">20:48</div><div class="lk-stack"><div class="push ntf" data-sc="dc" data-at="1248"><img src="/assets/home/app_dc.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>şimdi</small></div><div class="push-t">🔴 Shadow oyundan çıktı · 🖥 Northwind EU | Main · 398 · 2 sa 6 dk oynadı</div></div></div><div class="push ntf" data-sc="dc" data-at="1123"><img src="/assets/home/app_dc.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>2 sa önce</small></div><div class="push-t">📍 Shadow bir sunucuda · 🖥 Northwind EU | Main · 412</div></div></div><div class="push ntf" data-sc="dc" data-at="1122"><img src="/assets/home/app_dc.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>2 sa önce</small></div><div class="push-t">🟢 Shadow oyuna girdi · 🖥 sunucu henüz belirlenmedi</div></div></div><div class="push ntf" data-sc="tg" data-at="1292"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>şimdi</small></div><div class="push-t">✅ Sunucu sırası boşaldı · 🖥 Northwind EU | Main</div></div></div><div class="push ntf" data-sc="tg" data-at="1169"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>2 sa önce</small></div><div class="push-t">⏰ Düşman üssü B14 karesinde (taş) yaklaşık 10 dk içinde yıkılır. · 🖥 Northwind EU | Main</div></div></div><div class="push ntf" data-sc="tg" data-at="1160"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>2 sa önce</small></div><div class="push-t">🏠 Üs bakımı: Ev Alet Dolabının yaklaşık 1 sa&#x27;i kaldı. Kaynak ekle · 🖥 Northwind EU | Main</div></div></div><div class="push ntf" data-sc="tg" data-at="1145"><img src="/assets/home/app_tg.webp" alt="" width="32" height="32"><div><div class="push-h"><b>RustTrackerBro</b><small>2 sa önce</small></div><div class="push-t">🚨 Smart Alarm tetiklendi · “Baskın” · 🖥 Northwind EU | Main</div></div></div></div><div class="lk-btns"><span><svg width="8" height="20" viewBox="0 0 8 20" aria-hidden="true"><rect x="0" y="0" width="8" height="1.3" rx=".5"/><path d="M0 2.1h8v.6c0 1-.6 1.9-1.4 2.6v13.5c0 .7-.5 1.2-1.2 1.2H2.6c-.7 0-1.2-.5-1.2-1.2V5.3C.6 4.6 0 3.7 0 2.7Z"/><rect x="3.2" y="8.6" width="1.6" height="3.4" rx=".8" fill="#6e6e72"/></svg></span><span><svg width="17" height="12.75" viewBox="0 0 20 15" aria-hidden="true"><path d="M6.6 0h4.6c.5 0 .9.3 1.1.7l.6 1.3h3.9c1.7 0 3.2 1.4 3.2 3.2v6.6c0 1.7-1.4 3.2-3.2 3.2H3.2C1.4 15 0 13.6 0 11.8V5.2C0 3.4 1.4 2 3.2 2h1.6l.7-1.3c.2-.4.6-.7 1.1-.7Z"/><circle cx="9.6" cy="8.4" r="4.2" fill="#3a3a3e"/><circle cx="9.6" cy="8.4" r="2.8"/><circle cx="16.2" cy="5.2" r=".9" fill="#3a3a3e"/></svg></span></div><div class="ios-hb"></div></div><div class="tg"><div class="ios-sb"><b class="clk">18:43</b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="tg-top"><span class="tg-back">‹ <i>12</i></span><div class="tg-ttl"><b>RustTrackerBro</b><small>bot</small></div><img src="/assets/home/av.webp" alt=""></div><div class="tg-feed"><div class="tg-m ntf"><div class="tg-b">🚨 <b>Smart Alarm tetiklendi</b><br>“Baskın” · 🖥 Northwind EU | Main<span class="tg-t">19:05</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🏠 Üs bakımı: <b>Ev</b> Alet Dolabının yaklaşık 1 sa'i kaldı. Kaynak ekle · 🖥 Northwind EU | Main<span class="tg-t">19:20</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">⏰ <b>Düşman üssü B14 karesinde (taş)</b> yaklaşık 10 dk içinde yıkılır.<br>🖥 <i>Northwind EU | Main</i><span class="tg-t">19:29</span></div><div class="tg-r"><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">✅ Sunucu sırası boşaldı<br>🖥 <i>Northwind EU | Main</i><span class="tg-t">21:32</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="tg-m ntf"><div class="tg-b">🔄 Sunucu yanıt vermiyor — muhtemelen yeniden başlatma<br>🖥 <i>Northwind EU | Main</i><span class="tg-t">21:40</span></div><div class="tg-r"><span>🔗 Rust+&#x27;ı aç</span><span>🏠 Menü</span></div></div><div class="typing"><i></i><i></i><i></i></div></div><div class="tg-in"><span class="tg-menu">≡ Menü</span><span class="tg-field">Mesaj</span></div><div class="ios-hb"></div></div><div class="dc"><div class="ios-sb"><b class="clk">18:43</b><span class="ios-r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="14" height="10.5" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.1c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A11.3 11.3 0 0 0 8 0 11.3 11.3 0 0 0 .3 3.2c-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A9 9 0 0 1 8 2.1Zm0 3.4c1.5 0 2.8.5 3.9 1.5.2.2.5.2.7 0l.7-.7c.2-.2.2-.5 0-.7A7.6 7.6 0 0 0 8 3.5c-2 0-3.9.8-5.3 2.1-.2.2-.2.5 0 .7l.7.7c.2.2.5.2.7 0A5.6 5.6 0 0 1 8 5.5Zm2.4 3.1c.2-.2.2-.5 0-.7A3.5 3.5 0 0 0 8 7c-.9 0-1.8.3-2.4.9-.2.2-.2.5 0 .7l2 2c.2.2.6.2.8 0Z"/></svg><span class="bat"><i></i></span></span></div><div class="dc-top"><span class="dcb">←<i>86</i></span><span class="dav"><img src="/assets/home/av.webp" alt=""></span><b>RustTrackerBro ›</b><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></div><div class="dc-feed"><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 18:42</small></div><div class="dc-e">🟢 <b>Shadow</b> oyuna girdi<br>🖥 <i>sunucu henüz belirlenmedi</i><br>🕒 18:42</div><div class="dc-r"><span>👤 Kart</span><span>🔔</span><span>🏠 Menü</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 18:43</small></div><div class="dc-e">📍 <b>Shadow</b> bir sunucuda<br>🖥 <b>Northwind EU | Main</b> · 412</div><div class="dc-r"><span>👤 Kart</span><span>🔔</span><span>🏠 Menü</span></div></div></div><div class="dc-m ntf"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 20:48</small></div><div class="dc-e">🔴 <b>Shadow</b> oyundan çıktı<br>🖥 <b>Northwind EU | Main</b> · 398<br>🕒 20:48 · 2 sa 6 dk oynadı</div><div class="dc-r"><span data-tap="card">👤 Kart</span><span>🔔</span><span>🏠 Menü</span></div></div></div><div class="dc-m live"><img src="/assets/home/av.webp" alt=""><div class="dc-body"><div class="dc-h"><b>RustTrackerBro</b><span class="dc-bot">BOT</span><small>Bugün saat 20:49</small></div><div class="live-b"></div></div></div><div class="typing dct"><i></i><i></i><i></i></div></div><div class="dc-in">＋ <span>@RustTrackerBro'ya mesaj</span></div><div class="ios-hb"></div></div></div></div><template id="ph-card"><div class="dc-e">⚪ <b>Shadow</b> şu an oyunda değil<br>🕒 Oyunda son görülme: 1 dk önce<br>🖥 <b>Northwind EU | Main</b><br>🎮 Rust'ta 1840 sa<br><br>📜 <b>Son oturumlar</b><br>• 18:42 – 20:48 · 2 sa 6 dk<br>• 19:15 – 02:40 · 7 sa 25 dk<br><br>🔔 Bildirimler: açık</div><div class="dc-r"><span data-tap="an">📊 Analiz</span><span>🕵️ Aramayı iyileştir</span></div><div class="dc-r"><span>🔔 Bildirimler</span><span>🗑 Kaldır</span></div><div class="dc-r"><span>⬅️ Geri</span><span>🏠 Menü</span></div></template><template id="ph-an"><div class="dc-e">📊 <b>Analiz</b> — Shadow</div><div class="dc-r"><span>📜 Oturumlar</span><span>📊 İstatistik</span></div><div class="dc-r"><span data-tap="heat">🗓 Isı haritası</span><span data-tap="sleep">😴 Uyku aralığı</span></div><div class="dc-r"><span>⚔️ Savaş</span><span>🤝 Takım arkadaşları</span></div><div class="dc-r"><span>📤 Dışa aktar</span></div><div class="dc-r"><span>⬅️ Geri</span><span>🏠 Menü</span></div></template><template id="ph-sleep"><div class="dc-e">😴 <b>Shadow</b> · uyku aralığı ve tahmin<br>🌙 Genelde çevrimdışı: <b>03:00 – 10:00</b> — 14 gün içinde 13 gün girmedi<br>📅 Hafta içi: 03:00–10:00 · Hafta sonu: 03:00–11:00<div class="slp"><b>📈 <b>Çevrimiçi olma ihtimali</b></b><div class="slp-b"><i style="height:62%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:6%" class=lo></i><i style="height:4%" class=lo></i><i style="height:3%" class=lo></i><i style="height:3%" class=lo></i><i style="height:4%" class=lo></i><i style="height:5%" class=lo></i><i style="height:8%" class=lo></i><i style="height:14%"></i><i style="height:22%"></i><i style="height:26%"></i><i style="height:30%"></i><i style="height:38%"></i><i style="height:34%"></i><i style="height:40%"></i><i style="height:44%"></i><i style="height:78%"></i><i style="height:92%"></i><i style="height:88%"></i><i style="height:80%"></i><i style="height:76%"></i><i style="height:70%"></i></div><div class="slp-h"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div></div><div class="dc-r"><span data-tap="back">⬅️ Geri</span><span>🏠 Menü</span></div></template><template id="ph-heat"><div class="dc-e"><img class="heat" src="/assets/home/heat_tr.png" alt="" loading="lazy"><b>Shadow</b> en çok pazarları oynuyor (14 g içinde 6.7 sa)</div><div class="dc-r"><span>⬅️ Geri</span><span>🏠 Menü</span></div></template><div class="sw"><span class="t2">Discord</span><span class="t1">Telegram</span></div></div>
 </div></section>
 <section class="invite" id="invite" hidden><h2 data-t="invite_title">Davet edildin</h2><p data-t="invite_gift">🎁 Yeni kullanıcılara Bro+ ücretsiz</p><p data-t="invite_dc">Discord&#x27;da:</p><ol><li data-t="invite_step1">Botu “Discord&#x27;a ekle” butonuyla ekle.</li><li data-t="invite_step2">Botla DM&#x27;yi aç (aşağıdaki “Botla DM&#x27;yi aç” bağlantısı → “Mesaj”) ve şu komutu gönder:</li></ol><div class="code"><code id="start-cmd"></code><button class="copy" id="copy" type="button" data-t="copy">Kopyala</button></div><p data-t="invite_tg">Telegram&#x27;da davet kendiliğinden çalışır — sadece “Telegram&#x27;da aç”a dokun.</p><p id="dm-hint" hidden><span data-t="dm_hint">Botu Discord&#x27;a zaten ekledin mi?</span> <a id="dm-link" href="#" data-t="dm_link">Botla DM&#x27;yi aç →</a></p></section>
 <section class="proof"><div class="wrap"><div class="ctr"><span class="label" style="--lc:var(--rust)">Video</span><h2 class="ttl">Nasıl çalıştığını izle</h2><p class="sub">Önemli olanlar bir dakikada: takip, botta Rust+, oyun içi sohbet komutları.</p></div><div class="video"><video id="promo" controls playsinline preload="none"></video></div></div></section>
@@ -564,13 +594,17 @@ footer .wrap{text-align:center}footer .legal-links{justify-content:center}
       if (navigator.clipboard) navigator.clipboard.writeText("/start " + start).then(done, done); else done();
     });
   }
-  // Телефон на первом экране (17.11.2026): экран блокировки (пуши по одному) → чат Telegram → экран блокировки → чат Discord.
-  // Часы и дата — устройства посетителя на языке страницы, обои — по дню. Без анимации (reduced-motion) — только часы и обои.
+  // Телефон на первом экране (30.11.2026, docs/claude/site-phone-v2.md бота): сцена Discord — отслеживание (пуши
+  // «зашёл → сервер → вышел», касание «вышел» → чат → «Карточка» → «Аналитика» → «Окно сна» → «Назад» → «Тепловая
+  // карта»), сцена Telegram — остальное (пуши → касание → чат). Пуши как на iPhone: новое сверху, прежние сдвигаются
+  // вниз, их время «стареет». Часы и дата — устройства посетителя, обои — по дню. Без анимации (reduced-motion) — только
+  // часы и обои (на экране блокировки — пуши Discord).
   (function phoneAnim() {
     var mock = document.querySelector(".mock2");
     if (!mock) return;
-    var lock = mock.querySelector(".scr .lk"), tg = mock.querySelector(".scr .tg"), dc = mock.querySelector(".scr .dc");
-    if (!lock || !tg || !dc) return;
+    var scr = mock.querySelector(".scr"), lock = mock.querySelector(".scr .lk"), tg = mock.querySelector(".scr .tg"), dc = mock.querySelector(".scr .dc");
+    if (!scr || !lock || !tg || !dc) return;
+    var stack = lock.querySelector(".lk-stack"), finger = scr.querySelector(".finger");
     var lang = document.documentElement.lang || "en";
     function tick() {
       var now = new Date(), hm;
@@ -588,41 +622,110 @@ footer .wrap{text-align:center}footer .legal-links{justify-content:center}
       var day = Math.floor((start.getTime() - start.getTimezoneOffset() * 60000) / 86400000);
       lock.style.backgroundImage = "linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.5)),url(/assets/home/wall/" + walls[day % walls.length] + ".webp)";
     }
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var steps = [[lock, 0], [tg, 0], [lock, 1], [dc, 1]];  // экран и вкладка под телефоном (0 — Telegram, 1 — Discord)
-    var tabs = [mock.querySelector(".sw .t1"), mock.querySelector(".sw .t2")];
+    if (!stack || !finger || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var all = Array.prototype.slice.call(stack.querySelectorAll(".push"));
+    function pushes(sc) {  // по времени прихода
+      return all.filter(function (p) { return p.getAttribute("data-sc") === sc; })
+        .sort(function (a, b) { return +a.getAttribute("data-at") - +b.getAttribute("data-at"); });
+    }
+    var words = { now: lock.getAttribute("data-now") || "now", min: lock.getAttribute("data-min") || "{n}m", hour: lock.getAttribute("data-hour") || "{n}h" };
+    function ago(m) { return m < 1 ? words.now : (m < 60 ? words.min : words.hour).replace("{n}", m < 60 ? m : Math.floor(m / 60)); }
+    var scenes = [
+      { chat: dc, tab: mock.querySelector(".sw .t2"), list: pushes("dc"), deep: true },
+      { chat: tg, tab: mock.querySelector(".sw .t1"), list: pushes("tg") },
+    ];
     mock.classList.add("js");
     var timers = [];
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function show(el) { [lock, tg, dc].forEach(function (s) { s.classList.toggle("cur", s === el); s.classList.remove("opening", "closing"); }); }
+    function scale() { return (scr.getBoundingClientRect().width / scr.offsetWidth) || 1; }
+    function centre(el) {
+      var a = el.getBoundingClientRect(), b = scr.getBoundingClientRect(), k = scale();
+      return [(a.left - b.left + a.width / 2) / k, (a.top - b.top + a.height / 2) / k];
+    }
+    function at(x, y, s) { finger.style.transform = "translate(" + x + "px," + y + "px)" + (s ? " scale(" + s + ")" : ""); }
+    function tap(el, then) {  // «палец»: подошёл, нажал, отпустил
+      if (!el) { then(); return; }
+      var c = centre(el);
+      finger.classList.remove("slide"); at(c[0] + 18, c[1] + 10); finger.classList.add("on");
+      later(function () { el.classList.add("tap"); at(c[0] + 18, c[1] + 10, 0.8); }, 420);
+      later(function () { el.classList.remove("tap"); finger.classList.remove("on"); then(); }, 700);
+    }
+    function arrive(p) {  // новое — сверху; прежние плавно сдвигаются вниз (FLIP)
+      var olds = Array.prototype.slice.call(stack.querySelectorAll(".push.in")), before = olds.map(function (o) { return o.getBoundingClientRect().top; });
+      stack.insertBefore(p, stack.firstChild);
+      p.classList.remove("move"); p.style.transform = "";
+      p.classList.add("in", "newp");
+      var k = scale();
+      olds.forEach(function (o, i) {
+        o.classList.remove("move", "newp");
+        o.style.transform = "translateY(" + (before[i] - o.getBoundingClientRect().top) / k + "px)";
+        void o.offsetWidth;
+        o.classList.add("move"); o.style.transform = "";
+      });
+    }
+    function setLive(key, first) {  // экран бота — правкой последнего сообщения
+      var live = dc.querySelector(".dc-m.live"), body = live && live.querySelector(".live-b"), tpl = document.getElementById("ph-" + key);
+      if (!body || !tpl) return;
+      body.textContent = "";
+      body.appendChild(tpl.content.cloneNode(true));
+      body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
+      if (first) { live.classList.remove("in"); void live.offsetWidth; live.classList.add("in"); }
+    }
+    function q(sel) { return dc.querySelector(sel); }
     function play(k) {
       timers.forEach(clearTimeout); timers = [];
-      var scr = steps[k][0], next = (k + 1) % steps.length;
-      [lock, tg, dc].forEach(function (s) { s.classList.toggle("cur", s === scr); });
-      tabs.forEach(function (t, n) { if (t) t.classList.toggle("cur", n === steps[k][1]); });
-      var items = Array.prototype.slice.call(scr.querySelectorAll(".ntf")), typing = scr.querySelector(".typing");
-      items.forEach(function (n) { n.classList.remove("in", "fresh"); });
-      var t = 500;
-      if (scr === lock) {
-        items.reverse().forEach(function (n) {  // пуши: новые сверху — показываем снизу вверх
-          later(function () { items.forEach(function (m) { m.classList.remove("fresh"); }); n.classList.add("in", "fresh"); }, t);
-          t += 1100;
-        });
-        later(function () { play(next); }, t + 1600);
-        return;
-      }
-      items.forEach(function (n) {
-        later(function () { if (typing) { typing.classList.add("on"); typing.parentNode.appendChild(typing); } }, t);
-        t += 800;
+      var s = scenes[k];
+      finger.classList.remove("on", "slide");
+      show(lock);
+      scenes.forEach(function (x) { if (x.tab) x.tab.classList.toggle("cur", x === s); });
+      all.forEach(function (p) { p.classList.remove("in", "newp", "move", "tap"); p.style.transform = ""; });
+      var t = 600;
+      s.list.forEach(function (p) {
         later(function () {
-          if (typing) typing.classList.remove("on");
-          items.forEach(function (m) { m.classList.remove("fresh"); });
-          n.classList.add("in", "fresh");
+          arrive(p);
+          var nowAt = +p.getAttribute("data-at");
+          s.list.forEach(function (o) { if (o.classList.contains("in")) o.querySelector("small").textContent = ago(nowAt - +o.getAttribute("data-at")); });
         }, t);
-        t += 900;
+        t += 1100;
       });
-      later(function () { play(next); }, t + 2600);
+      var top = s.list[s.list.length - 1];
+      t += 600;
+      later(function () { tap(top, open); }, t);
+      function open() {
+        var c = centre(top);
+        s.chat.style.transformOrigin = c[0] + "px " + c[1] + "px";
+        var items = Array.prototype.slice.call(s.chat.querySelectorAll(".ntf")), typing = s.chat.querySelector(".typing");
+        var live = s.chat.querySelector(".dc-m.live"); if (live) live.classList.remove("in");
+        var keep = s.deep ? items.length : items.length - 1;  // в Telegram последнее сообщение приходит при вас
+        items.forEach(function (n, i) {
+          n.classList.toggle("in", i < keep); n.classList.toggle("pre", i < keep); n.classList.toggle("fresh", !!s.deep && i === items.length - 1);
+        });
+        s.chat.classList.add("cur", "opening");
+        lock.classList.remove("cur");
+        var u = 1500;
+        if (s.deep) {
+          later(function () { tap(q('.ntf [data-tap="card"]'), function () { setLive("card", true); }); }, u); u += 3600;
+          later(function () { tap(q('.live [data-tap="an"]'), function () { setLive("an"); }); }, u); u += 2600;
+          later(function () { tap(q('.live [data-tap="sleep"]'), function () { setLive("sleep"); }); }, u); u += 5800;
+          later(function () { tap(q('.live [data-tap="back"]'), function () { setLive("an"); }); }, u); u += 2200;
+          later(function () { tap(q('.live [data-tap="heat"]'), function () { setLive("heat"); }); }, u); u += 6200;
+        } else {
+          var last = items[items.length - 1];
+          later(function () { if (typing) { typing.classList.add("on"); typing.parentNode.appendChild(typing); } }, u); u += 900;
+          later(function () { if (typing) typing.classList.remove("on"); if (last) last.classList.add("in", "fresh"); }, u); u += 3200;
+        }
+        later(function () { finger.classList.remove("slide"); at(150, 588); finger.classList.add("on"); }, u);  // свайп вверх
+        later(function () { finger.classList.add("slide"); at(150, 360); }, u + 250);
+        later(function () {
+          finger.classList.remove("on"); lock.classList.add("cur");
+          all.forEach(function (p) { p.classList.remove("in", "newp", "move"); });
+          s.chat.classList.add("closing");
+        }, u + 550);
+        later(function () { play((k + 1) % scenes.length); }, u + 1250);
+      }
     }
-    tabs.forEach(function (tab, n) { if (tab) tab.addEventListener("click", function () { play(n === 0 ? 1 : 3); }); });
+    scenes.forEach(function (s, n) { if (s.tab) s.tab.addEventListener("click", function () { play(n); }); });
     // Начинаем, когда телефон на экране.
     if ("IntersectionObserver" in window) {
       var started = false;
