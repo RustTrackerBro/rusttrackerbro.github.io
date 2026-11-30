@@ -53,7 +53,7 @@ window.RTB_LEGAL_DOCS = {
         "• Access opens as soon as the payment is confirmed and lasts until the date shown in `/premium`.",
         "• New users can try Bro+ for free once (up to 3 days).",
         "• Team seats: a Bro Max subscriber can pay for up to 5 seats for teammates (30 days each). A seat gives the teammate Bro+ while the seat is paid and the owner's Bro Max is active; a taken seat can be freed no sooner than 24 hours later.",
-        "• Promo code BESTBRO: 30% off Bro+ and Bro Max (a month or a year) when paying via Discord; once per account and per Steam account, a verified Steam account is required; it cannot be combined with bonuses or other discounts.",
+        "• Discounts may be available from time to time; their terms are shown at checkout.",
         "If you get days of different plans at the same time (for example, a purchase and a gift), the higher plan is active and the days of the other plan wait in reserve; nothing is lost.",
       ] },
       { h: "4. “Invisible”", b: [
@@ -174,7 +174,7 @@ window.RTB_LEGAL_DOCS = {
         "• Доступ открывается сразу после подтверждения оплаты и действует до даты, указанной в `/premium`.",
         "• Новым пользователям один раз доступен бесплатный Bro+ (до 3 дней).",
         "• Места в команде: подписчик Bro Max может оплатить до 5 мест для тиммейтов (по 30 дней). Место даёт тиммейту Bro+, пока оно оплачено и действует Bro Max владельца; освободить занятое место можно не раньше чем через сутки.",
-        "• Промокод BESTBRO: −30% на Bro+ и Bro Max (месяц или год) при оплате через Discord; один раз на аккаунт и на аккаунт Steam, нужен подтверждённый Steam; не сочетается с бонусами и другими скидками.",
+        "• Время от времени могут действовать скидки, их условия показываются при оплате.",
         "Если у вас одновременно есть дни разных уровней (например, покупка и подарок), действует более высокий уровень, а дни другого ждут в запасе — ничего не теряется.",
       ] },
       { h: "4. «Невидимка»", b: [
