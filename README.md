@@ -24,6 +24,11 @@
 - Эти страницы, языковые копии главной и тарифов, `/rustplus/`, `/video/`, `calc/data.js` и `sitemap.xml` генерирует `tools/build_site.py` из репозитория бота — руками не править,
   а пересобрать: `python -I tools/build_site.py ../rusttrackerbro.github.io`. Ссылки на `/calc/*.css` и `/calc/*.js`
   генератор пишет с версией `?v=<хеш файла>`: после правки стилей пересоберите страницы, иначе браузеры возьмут файл из кэша.
+- `/monuments/` и `/cctv/` (8 языков) — справочник монументов и коды камер. Фото монументов (05.12.2026, фото владельца,
+  официальные названия): `assets/monuments/<ключ>.webp` — полоса над карточкой, `assets/monuments/<ключ>.jpg` — фото
+  карточки в боте (бот ссылается на него — не удалять и не переименовывать), `assets/home/m_<ключ>.webp` — объекты
+  камер (страница камер, плитки главной). Делает `python -I tools/monument_photos.py <папка фото> ../rusttrackerbro.github.io`
+  в репозитории бота; новые фото — поменять там `PHOTOS` в `core/monuments.py`.
 - `/discord`, `/telegram` — переходы к боту; `/legal/terms/`, `/legal/privacy/`, `/legal/refunds/` — правовые страницы.
 - Поиск: `robots.txt`, `sitemap.xml` (со связками языков; новую страницу вне генератора — добавить в `tools/build_site.py`),
   `<link rel="canonical">` на страницах.
