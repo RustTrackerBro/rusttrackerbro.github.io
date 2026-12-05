@@ -298,7 +298,8 @@
   var RAID = !D ? null : (function () {  // на странице генов данных рейда нет
     var R = D.raid, EPS = 1e-6;
     function ceil(x) { return Math.max(0, Math.ceil(x - EPS)); }
-    function craftable(m) { return (R.cost[m] && R.cost[m].sulfur) > 0; }
+    // Крафтится (есть рецепт): взрывчатка, Молотов и огненные стрелы (без серы) — как rd.craftable.
+    function craftable(m) { return !!R.cost[m] && Object.keys(R.cost[m]).length > 0; }
     function sulfur(parts) { return Object.keys(parts).reduce(function (s, m) { return s + (R.cost[m].sulfur || 0) * parts[m]; }, 0); }
     function actions(parts) { return Object.keys(parts).reduce(function (s, m) { return s + (R.actionWeight[m] != null ? R.actionWeight[m] : 1) * parts[m]; }, 0); }
     function dmg(tg, m) { return tg.dmg[m] ? tg.dmg[m][0] : 0; }
@@ -357,7 +358,33 @@
       var limit = Math.min.apply(null, opts.map(actions)) * R.fastSlack + EPS;
       return minBy(opts.filter(function (p) { return actions(p) <= limit; }));
     }
-    return { best: best, fastest: fastest, sulfur: sulfur, overkill: overkill, options: options };
+    // Верстак и время крафта (05.12.2026) — как rd.allowed / rd.craft_bench / rd.craft_seconds в боте.
+    function workbench(m) { return R.recipes[R.item[m]][0]; }
+    function allowed(methods, bench) {
+      return methods.filter(function (m) { return !bench || (R.item[m] && workbench(m) <= bench); });
+    }
+    function speed(d) { return d <= 0 ? 1 : d === 1 ? 0.5 : 0.25; }  // верстак выше нужного: вдвое, вчетверо быстрее
+    var unit = {};
+    function unitSeconds(item, bench) {
+      var k = item + "@" + bench;
+      if (unit[k] == null) {
+        var r = R.recipes[item], total = r[1] * speed(bench - r[0]);
+        Object.keys(r[3]).forEach(function (p) { total += r[3][p] * unitSeconds(p, bench); });
+        unit[k] = total / r[2];
+      }
+      return unit[k];
+    }
+    function craftBench(parts, bench) {
+      var need = 1;
+      Object.keys(parts).forEach(function (m) { if (R.item[m]) need = Math.max(need, workbench(m)); });
+      return Math.max(bench || 0, need, 1);
+    }
+    function craftSeconds(parts, bench) {
+      var at = craftBench(parts, bench);
+      return Object.keys(parts).reduce(function (s, m) { return s + (R.item[m] ? parts[m] * unitSeconds(R.item[m], at) : 0); }, 0);
+    }
+    return { best: best, fastest: fastest, sulfur: sulfur, overkill: overkill, options: options, workbench: workbench,
+             allowed: allowed, craftBench: craftBench, craftSeconds: craftSeconds };
   })();
   window.RTB_RAID = RAID;  // для проверки расчёта
 
@@ -367,8 +394,9 @@
     var byKey = {};
     R.targets.forEach(function (tg) { byKey[tg.k] = tg; });
     var basket = {}, open = {};
-    // Чем рейдим — только пока страница открыта (так решил владелец), по умолчанию — как в боте.
-    var methods = R.defaultSelected.slice();
+    // Чем рейдим и верстак — только пока страница открыта (так решил владелец), по умолчанию — как в боте.
+    var methods = R.defaultSelected.slice(), bench = 0;
+    function use() { return RAID.allowed(methods, bench); }  // что выше верстака — не считаем
     (params.get("t") || "").split(",").forEach(function (part) {
       var m = /^([a-z_]+):(\d{1,3})$/.exec(part);
       var q = m ? Math.min(99, parseInt(m[2], 10)) : 0;
@@ -422,15 +450,27 @@
       drawList(); drawSummary(); saveUrl();
     }
 
+    function shake(b) { b.classList.add("shake"); setTimeout(function () { b.classList.remove("shake"); }, 400); }
     function drawChips() {
       clear(chipsBox);
+      var row = el("div", "benchrow");
+      row.appendChild(el("span", "blabel", t("bench") + ":"));
+      R.benches.concat([0]).forEach(function (level) {
+        var c = el("button", "chip", level ? String(level) : t("bench_any"));
+        c.type = "button"; c.setAttribute("aria-pressed", String(bench === level));
+        c.addEventListener("click", function () { bench = level; redraw(); });
+        row.appendChild(c);
+      });
+      chipsBox.appendChild(row);
       R.selectable.forEach(function (m) {
-        var on = methods.indexOf(m) >= 0, b = el("button", "mrow");
+        var on = methods.indexOf(m) >= 0, lock = bench && RAID.workbench(m) > bench, b = el("button", "mrow" + (lock ? " locked" : ""));
         b.type = "button"; b.setAttribute("aria-pressed", String(on));
-        b.appendChild(withIcon(el("span", "mname", name("m", m)), R.icons.m[m], 28));
-        b.appendChild(el("span", "mcost", fmt(R.cost[m].sulfur || 0) + " " + sulfurWord()));
+        if (lock) { b.setAttribute("aria-disabled", "true"); b.title = t("locked", { n: RAID.workbench(m) }); }
+        b.appendChild(withIcon(el("span", "mname", (lock ? "🔒 " : "") + name("m", m)), R.icons.m[m], 28));
+        b.appendChild(el("span", "mcost", R.cost[m].sulfur ? fmt(R.cost[m].sulfur) + " " + sulfurWord() : t("no_sulfur")));
         b.addEventListener("click", function () {
-          if (on && methods.length === 1) { b.classList.add("shake"); setTimeout(function () { b.classList.remove("shake"); }, 400); return; }
+          if (lock) { shake(b); return; }
+          if (on && methods.length === 1) { shake(b); return; }
           if (on) methods.splice(methods.indexOf(m), 1); else methods.push(m);
           redraw();
         });
@@ -460,16 +500,23 @@
         + (parts.catapult ? " (" + t("catapult") + ")" : "")));
       return p;
     }
+    // «⏱ Крафт с нуля: ≈3 мин · Верстак 3» — с порохом и взрывчаткой, как в боте.
+    function craftLine(parts) {
+      return el("p", "craft", "⏱ " + t("craft_scratch") + ": ≈" + duration(RAID.craftSeconds(parts, bench))
+        + " · " + t("wb", { n: RAID.craftBench(parts, bench) }));
+    }
+    function noneText() { return bench && !use().length ? t("none_bench", { n: bench }) : t("none"); }
 
     function detail(tg) {
-      var box = el("div", "detail"), table = el("table", "methods"), best = RAID.best(tg, methods), fast = RAID.fastest(tg, methods);
+      var picked = use(), box = el("div", "detail"), table = el("table", "methods");
+      var best = RAID.best(tg, picked), fast = RAID.fastest(tg, picked);
       var single = Object.keys(best).length === 1 ? Object.keys(best)[0] : null;
       var thead = el("tr"), rows = 0;
       [t("method"), t("count"), t("sulfur")].forEach(function (h) { thead.appendChild(el("th", null, h)); });
       table.appendChild(thead);
       R.methods.forEach(function (m) {
         var n = tg.counts[m];
-        if (!n || (R.cost[m].sulfur && methods.indexOf(m) < 0)) return;
+        if (!n || (R.cost[m].sulfur && picked.indexOf(m) < 0)) return;  // без серы (Молотов, стрелы) — всегда
         rows++;
         var tr = el("tr", m === single ? "best" : null), cell = el("td");
         cell.appendChild(withIcon(el("span", null, (m === single ? "★ " : "") + name("m", m)), R.icons.m[m], 28));
@@ -484,8 +531,9 @@
         if (extra) { var rr = el("tr", "res"), td = el("td", null, extra); td.colSpan = 3; rr.appendChild(td); table.appendChild(rr); }
       });
       if (rows) box.appendChild(table);
-      if (!Object.keys(best).length) { box.appendChild(el("p", "note", t("none"))); return box; }
+      if (!Object.keys(best).length) { box.appendChild(el("p", "note", noneText())); return box; }
       box.appendChild(planLine("cheap", "💡 " + t("cheapest"), best));
+      box.appendChild(craftLine(best));
       if (Object.keys(fast).length && key2(fast) !== key2(best)) {
         box.appendChild(planLine("fast", "⚡ " + t("fast"), fast));
       }
@@ -508,7 +556,7 @@
           var ti = icon(R.icons.t[tg.k], 34);
           if (ti) btn.appendChild(ti);
           btn.appendChild(tname);
-          var bestTg = RAID.best(tg, methods);
+          var bestTg = RAID.best(tg, use());
           btn.appendChild(el("span", "tcost", Object.keys(bestTg).length ? fmt(RAID.sulfur(bestTg)) : "—"));
           btn.addEventListener("click", function () { open[tg.k] = !open[tg.k]; drawList(); });
           var q = basket[tg.k] || 0, step = el("div", "step" + (q ? " on" : ""));
@@ -528,8 +576,9 @@
 
     function total(keys, pick) {
       var out = {};
+      var picked = use();
       keys.forEach(function (k) {
-        var p = pick(byKey[k], methods);
+        var p = pick(byKey[k], picked);
         Object.keys(p).forEach(function (m) { out[m] = (out[m] || 0) + p[m] * basket[k]; });
       });
       return out;
@@ -543,20 +592,23 @@
       var picked = el("ul", "picked");
       keys.forEach(function (k) { var li = el("li"); li.appendChild(el("span", null, name("t", k))); li.appendChild(el("b", null, "× " + basket[k])); picked.appendChild(li); });
       sum.appendChild(picked);
-      var missing = keys.filter(function (k) { return !Object.keys(RAID.best(byKey[k], methods)).length; });
-      if (missing.length) sum.appendChild(el("p", "note warn", t("missing", { names: missing.map(function (k) { return name("t", k); }).join(", ") })));
+      var picked = use(), missing = keys.filter(function (k) { return !Object.keys(RAID.best(byKey[k], picked)).length; });
+      if (bench && !picked.length) sum.appendChild(el("p", "note warn", noneText()));
+      else if (missing.length) sum.appendChild(el("p", "note warn", t("missing", { names: missing.map(function (k) { return name("t", k); }).join(", ") })));
       var cheap = total(keys, RAID.best), fast = total(keys, RAID.fastest);
       if (Object.keys(cheap).length) {
         var res0 = {};
         Object.keys(cheap).forEach(function (m) { Object.keys(R.cost[m]).forEach(function (r) { res0[r] = (res0[r] || 0) + R.cost[m][r] * cheap[m]; }); });
         var stats = el("div", "stats");
         [[fmt(RAID.sulfur(cheap)), t("sulfur"), "gold"], [fmt(Math.ceil((res0.lgf || 0) - 1e-6)), name("r", "lgf"), ""],
-         [fmt(Object.keys(cheap).reduce(function (a, m) { return a + cheap[m]; }, 0)), t("charges"), ""]].forEach(function (s) {
+         [fmt(Object.keys(cheap).reduce(function (a, m) { return a + cheap[m]; }, 0)), t("charges"), ""],
+         ["≈" + duration(RAID.craftSeconds(cheap, bench)), t("craft_scratch"), ""]].forEach(function (s) {
           var box = el("div", "stat " + s[2]); box.appendChild(el("b", null, s[0])); box.appendChild(el("small", null, s[1])); stats.appendChild(box);
         });
         sum.appendChild(stats);
         sum.appendChild(el("div", "sub", "💡 " + t("cheapest")));
         sum.appendChild(partsList(cheap, "cheap"));
+        sum.appendChild(craftLine(cheap));
         if (key2(fast) !== key2(cheap)) {
           var f = el("div", "fastline");
           f.appendChild(el("div", "sub", "⚡ " + t("fast")));
@@ -575,7 +627,7 @@
         sum.appendChild(listBox(t("resources"), null, rows));
       }
       var only = [];
-      R.selectable.filter(function (m) { return methods.indexOf(m) >= 0; }).forEach(function (m) {
+      R.selectable.filter(function (m) { return picked.indexOf(m) >= 0; }).forEach(function (m) {
         var n = 0, ok = keys.every(function (k) { var c = byKey[k].counts[m]; n += (c || 0) * basket[k]; return !!c; });
         if (ok && n) only.push([name("m", m), fmt(n) + " · " + fmt(R.cost[m].sulfur * n), null, R.icons.m[m]]);
       });

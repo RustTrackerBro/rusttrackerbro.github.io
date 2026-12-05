@@ -259,6 +259,13 @@ table.methods td > span { display: inline-flex; align-items: center; }
 .mrow:hover { border-color: var(--line-2); }
 .mlist .chip.ghost { margin-top: 6px; justify-self: start; }
 .mrow.shake { animation: shake .35s; }
+/* Верстак (05.12.2026): ряд «1 · 2 · 3 · любой» над взрывчаткой; что выше верстака — 🔒 и не в расчёте. */
+.benchrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.benchrow .blabel { font: 600 13px var(--body); color: var(--muted); margin-right: 2px; }
+.benchrow .chip { padding: 4px 11px; }
+.mrow.locked { opacity: .45; cursor: not-allowed; }
+.mrow.locked[aria-pressed="true"] { background: rgba(255,255,255,.04); border-color: transparent; color: var(--muted); }
+p.craft { margin: 4px 0 8px; font: 12.5px var(--mono); color: var(--muted); }
 .raid3 .tname { align-items: center; flex: 1; min-width: 0; }
 .raid3 .tname::before { align-self: center; }
 .raid3 .tn { display: inline-flex; flex-direction: column; min-width: 0; }
@@ -266,7 +273,7 @@ table.methods td > span { display: inline-flex; align-items: center; }
 .raid3 .tcost { margin-left: auto; padding-left: 8px; font: 12.5px var(--mono); color: var(--muted); white-space: nowrap; }
 .raid3 .tname img.ico { width: 34px; height: 34px; }
 .raid3 .trow:has(.step.on) > .tline { background: rgba(127,179,58,.12); border-radius: 4px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 4px 0 12px; }
 .stat { background: rgba(255,255,255,.05); border-radius: 4px; padding: 10px 6px; text-align: center; }
 .stat b { display: block; font: 400 24px/1.1 var(--display); }
 .stat.gold b { color: #f3c65c; }
